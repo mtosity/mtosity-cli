@@ -190,16 +190,21 @@ export class InputHandler {
       return undefined;
     }
 
-    // Regular characters (printable)
-    if (s.length === 1 && s >= " ") {
+    // Unhandled escape sequences
+    if (s.startsWith("\x1B")) {
+      return undefined;
+    }
+
+    // Regular characters (printable or pasted text)
+    const printable = s.replace(/[\x00-\x1F\x7F]/g, "");
+    if (printable.length > 0) {
       this.buffer =
         this.buffer.slice(0, this.cursorPos) +
-        s +
+        printable +
         this.buffer.slice(this.cursorPos);
-      this.cursorPos++;
+      this.cursorPos += printable.length;
       this.updateSuggestions();
       this.redraw();
-      return undefined;
     }
 
     return undefined;
